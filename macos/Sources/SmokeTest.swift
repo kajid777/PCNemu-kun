@@ -3,6 +3,7 @@ import AppKit
 extension AppController {
     // Isolated UI checks never start monitoring, request permissions, or register login items.
     func smokeTest(output: URL) {
+        fputs("Running native UI checks\n", stderr)
         do {
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
             func require(_ value: @autoclosure () -> Bool, _ message: String) throws {
@@ -29,6 +30,7 @@ extension AppController {
             ranges[0].stringValue = edited
             resetField.stringValue = "05:30"
             for language in ["ja", "en", "zh"] {
+                fputs("Rendering language: \(language)\n", stderr)
                 changeLanguage(language)
                 try require(monitor.state.settings.language == language, "language changes")
                 try require(ranges[0].stringValue == edited && resetField.stringValue == "05:30", "language preserves unsaved inputs")

@@ -43,7 +43,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         switch monitor.state.settings.language { case "en": return en; case "zh": return zh; default: return ja }
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if smokeDirectory != nil { fputs("AppKit did finish launching\n", stderr) }
         buildWindow()
+        if smokeDirectory != nil { fputs("Window constructed\n", stderr) }
         buildMenu()
         applyLanguage()
         clickSound = NSSound(contentsOf: Artwork.resourceURL.appendingPathComponent("ButtonClick.wav"), byReference: false)
@@ -384,6 +386,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         showError(NemuError.invalid(t("監視を停止しました。問題を解消して設定を保存すると再開します。\n", "Monitoring stopped. Resolve the issue and save settings to resume.\n", "监控已停止。解决问题后保存设置即可恢复。\n") + error.localizedDescription))
     }
     func showError(_ error: Error) {
+        if smokeDirectory != nil { fputs("Smoke error: \(error.localizedDescription)\n", stderr); exit(1) }
         let wasModal = modal; modal = true
         let alert = NSAlert(); alert.alertStyle = .warning; alert.messageText = "PCNemu-kun"
         alert.informativeText = error.localizedDescription; alert.runModal()

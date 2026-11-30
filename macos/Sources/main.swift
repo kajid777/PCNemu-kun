@@ -8,6 +8,7 @@ if let smokeIndex {
     smokeDirectory = URL(fileURLWithPath: arguments[smokeIndex + 1], isDirectory: true)
 } else { smokeDirectory = nil }
 
+if smokeDirectory != nil { fputs("Initializing native app\n", stderr) }
 let app = NSApplication.shared
 if smokeDirectory == nil, let identifier = Bundle.main.bundleIdentifier,
    let running = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
@@ -18,6 +19,7 @@ app.setActivationPolicy(.regular)
 do {
     let controller = try AppController(smokeDirectory: smokeDirectory)
     app.delegate = controller
+    if smokeDirectory != nil { fputs("Starting AppKit event loop\n", stderr) }
     withExtendedLifetime(controller) { app.run() }
 } catch {
     if smokeDirectory != nil { fputs("\(error.localizedDescription)\n", stderr); exit(1) }
