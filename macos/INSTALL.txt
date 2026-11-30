@@ -1,0 +1,22 @@
+PCNemu-kun for Mac — Preview
+macOS 13+ / Apple Silicon + Intel
+
+日本語
+PCNemu-kunをApplicationsにドラッグし、アプリケーションフォルダから起動してください。
+Appleの署名・公証は未実施です。開けない場合は、起動を一度試した後、
+システム設定 → プライバシーとセキュリティ → このまま開く でこのアプリを許可します。
+初期状態はテストモードです。実ロックにはアクセシビリティの許可が必要です。
+
+English
+Drag PCNemu-kun to Applications, eject this disk, and launch it from Applications.
+This preview is not Developer ID signed or notarized. If macOS blocks it, try opening
+once, then allow this app in System Settings > Privacy & Security > Open Anyway.
+Test mode is on by default. Real locking requires Accessibility permission.
+
+简体中文
+将PCNemu-kun拖到Applications，推出此磁盘后从应用程序文件夹启动。
+此预览版未经Apple Developer ID签名或公证。若被阻止，请先尝试打开一次，
+然后在系统设置 > 隐私与安全性 > 仍要打开 中仅允许此应用。
+默认开启测试模式。真正锁定Mac需要辅助功能权限。
+
+https://github.com/kajid777/PCNemu-kun/tree/main/macos

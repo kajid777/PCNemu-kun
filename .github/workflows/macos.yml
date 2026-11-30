@@ -1,0 +1,67 @@
+name: macOS build and test
+on:
+  push:
+    branches: [main]
+    paths: ['macos/**', '.github/workflows/macos.yml']
+  pull_request:
+    paths: ['macos/**', '.github/workflows/macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build universal app
+        run: bash macos/scripts/build.sh
+      - name: Test core and all nine localized screens
+        run: bash macos/scripts/test.sh
+      - name: Package and test ZIP and DMG
+        if: matrix.arch == 'arm64'
+        run: bash macos/scripts/package.sh
+      - name: Save screen previews
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-screens-${{ matrix.arch }}
+          path: macos/build/smoke/*.png
+          if-no-files-found: ignore
+      - name: Save distributions
+        if: matrix.arch == 'arm64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-distribution
+          path: macos/build/distribution/*
+          if-no-files-found: error
+  preview-release:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-distribution
+          path: distribution
+      - name: Publish tested Mac preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: macos-v1.0.0-preview.${{ github.run_number }}
+        run: |
+          gh release create "$RELEASE_TAG" distribution/* \
+            --target "$GITHUB_SHA" --title "PCNemu-kun for Mac — Preview $GITHUB_RUN_NUMBER" \
+            --prerelease --latest=false --notes-file macos/RELEASE_NOTES.md

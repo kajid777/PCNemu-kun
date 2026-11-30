@@ -1,5 +1,7 @@
 # PCNemu-kun
 
+**Mac版プレビュー:** [Releases一覧](https://github.com/kajid777/PCNemu-kun/releases)の「PCNemu-kun for Mac」から `PCNemu-kun_macOS_universal.dmg` を選んでください。macOS 13以降、Apple Silicon・Intel対応です。[インストール方法・権限・制限事項](macos/README.md)。以下はWindows版の案内です。
+
 PCNemu-kun は、曜日ごとのスケジュールに合わせて Windows の利用を区切るデスクトップアプリです。黄色い額縁と黒髪のキャラクターを使った画面で、設定や今日の利用時間を確認できます。
 
 ## ダウンロードとインストール
