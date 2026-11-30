@@ -28,6 +28,6 @@ iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 # Ad-hoc sealing is not Developer ID signing or Apple notarization.
 codesign --force --sign - --identifier com.kajid777.pcnemukun "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/PCNemu-kun"
+lipo "$app/Contents/MacOS/PCNemu-kun" -verify_arch arm64 x86_64
 plutil -lint "$app/Contents/Info.plist"
 echo "Built macOS 13+ universal app (Apple Silicon + Intel)."
