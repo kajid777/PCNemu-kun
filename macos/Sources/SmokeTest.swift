@@ -11,6 +11,10 @@ extension AppController {
             }
             try require(window.isOpaque == false && window.backgroundColor == .clear, "transparent window")
             try require(surface.bounds.size == NSSize(width: 1200, height: 1050), "stable design coordinates")
+            let originalSize = window.contentLayoutRect.size
+            window.setContentSize(NSSize(width: originalSize.width - 11.25, height: originalSize.height - 9.5))
+            try require(surface.bounds.size == NSSize(width: 1200, height: 1050), "fractional window sizing preserves design coordinates")
+            window.setContentSize(originalSize)
             try require(!surface.containsArtwork(.zero), "outside frame remains transparent")
             try require(surface.containsArtwork(NSPoint(x: 600, y: 400)), "visible frame hit testing")
             try require(clickSound != nil, "bundled button sound")
@@ -32,6 +36,7 @@ extension AppController {
             for language in ["ja", "en", "zh"] {
                 fputs("Rendering language: \(language)\n", stderr)
                 changeLanguage(language)
+                try require(pages[2].loginLabel?.contains("Mac") == true, "Mac-specific login label")
                 try require(monitor.state.settings.language == language, "language changes")
                 try require(ranges[0].stringValue == edited && resetField.stringValue == "05:30", "language preserves unsaved inputs")
                 let stored = try store.load()

@@ -63,6 +63,12 @@ final class ArtSurface: FlippedView {
     }
     required init?(coder: NSCoder) { fatalError() }
     override var isOpaque: Bool { false }
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        // AppKit rounds window frames differently across display scale factors.
+        // Keep artwork and hit regions in one fixed coordinate system.
+        super.setBoundsSize(NSSize(width: 1200, height: 1050))
+    }
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.current?.imageInterpolation = .high
         artwork.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
@@ -82,6 +88,7 @@ final class ArtSurface: FlippedView {
 
 final class PanelSurface: FlippedView {
     var image: NSImage { didSet { needsDisplay = true } }
+    var loginLabel: String? { didSet { needsDisplay = true } }
     init(name: String) {
         image = Artwork.image(name)
         super.init(frame: NSRect(x: 282, y: 288, width: 620, height: 458))
@@ -93,6 +100,19 @@ final class PanelSurface: FlippedView {
         Artwork.panelClip.addClip()
         NSGraphicsContext.current?.imageInterpolation = .high
         image.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        if let loginLabel, let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            // Reuse a neighboring empty strip of the original blue material to
+            // cover the Windows-specific caption, then draw the Mac caption.
+            let target = NSRect(x: 98, y: 244, width: 304, height: 17)
+            let sx = CGFloat(source.width) / 554, sy = CGFloat(source.height) / 409
+            let strip = CGRect(x: 98 * sx, y: 240 * sy, width: 304 * sx, height: sy).integral
+            if let background = source.cropping(to: strip) {
+                NSImage(cgImage: background, size: target.size).draw(in: target, from: .zero,
+                    operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
+            (loginLabel as NSString).draw(in: target, withAttributes: [
+                .font: Artwork.valueFont(11, language: ""), .foregroundColor: NSColor.white])
+        }
         NSGraphicsContext.restoreGraphicsState()
     }
     override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }

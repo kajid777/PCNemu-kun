@@ -150,6 +150,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         pages[0].image = Artwork.image("HomeScreen\(suffix).png")
         pages[1].image = Artwork.image("ScheduleScreen\(suffix).png")
         pages[2].image = Artwork.image(suffix.isEmpty ? "SettingScreenJaFlags.png" : "SettingScreen\(suffix).png")
+        let loginLabel = t("Macへのログイン時に自動起動する", "Start automatically when logging in to Mac", "登录 Mac 时自动启动")
+        pages[2].loginLabel = loginLabel
+        startupCheck.setAccessibilityLabel(loginLabel)
         for field in [status!, usage!, remaining!] { field.font = Artwork.valueFont(24, language: language) }
         for field in ranges + [resetField!, idleField!, warningField!] { field.font = Artwork.valueFont(14, language: language) }
         if statusItem != nil { populateStatusMenu() }
