@@ -9,8 +9,10 @@ enum Artwork {
         return image
     }
     static func valueFont(_ size: CGFloat, language: String) -> NSFont {
-        let candidates = language == "zh" ? ["SimHei", "PingFangSC-Regular"] : ["MS-Gothic", "Osaka-Mono", "HiraginoSans-W3"]
-        return candidates.compactMap { NSFont(name: $0, size: size) }.first ?? .monospacedSystemFont(ofSize: size, weight: .regular)
+        // Looking up optional fonts by name can synchronously launch macOS's
+        // font-download dialog (including for Osaka). The system font API uses
+        // installed fonts and supplies local Japanese/Chinese glyph fallbacks.
+        return .monospacedSystemFont(ofSize: size, weight: .regular)
     }
     static func path(_ text: String) -> CGPath {
         let tokens = text.replacingOccurrences(of: ",", with: " ").split(whereSeparator: { $0.isWhitespace })
