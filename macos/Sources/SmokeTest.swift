@@ -10,10 +10,13 @@ extension AppController {
                 if !value() { throw NemuError.invalid("Smoke test: \(message)") }
             }
             try require(window.isOpaque == false && window.backgroundColor == .clear, "transparent window")
-            try require(surface.bounds.size == NSSize(width: 1200, height: 1050), "stable design coordinates")
+            func stableCoordinates() -> Bool {
+                abs(surface.bounds.width - 1200) < 0.001 && abs(surface.bounds.height - 1050) < 0.001
+            }
+            try require(stableCoordinates(), "stable design coordinates: \(surface.bounds)")
             let originalSize = window.contentLayoutRect.size
             window.setContentSize(NSSize(width: originalSize.width - 11.25, height: originalSize.height - 9.5))
-            try require(surface.bounds.size == NSSize(width: 1200, height: 1050), "fractional window sizing preserves design coordinates")
+            try require(stableCoordinates(), "fractional window sizing preserves design coordinates: \(surface.bounds)")
             window.setContentSize(originalSize)
             try require(!surface.containsArtwork(.zero), "outside frame remains transparent")
             try require(surface.containsArtwork(NSPoint(x: 600, y: 400)), "visible frame hit testing")
