@@ -288,15 +288,14 @@ public partial class MainWindow : Window
 
     private void RefreshDisplay(DateTime now)
     {
-        DayRule rule = _days.Single(d => d.Day == _usageDay.DayOfWeek);
         TimeSpan used = TimeSpan.FromSeconds(Math.Max(0, _usedSeconds));
         TodayUsageText.Text = Localized(
             $"{(int)used.TotalHours}時間{used.Minutes:00}分",
             $"{(int)used.TotalHours}h {used.Minutes:00}m",
             $"{(int)used.TotalHours}小时{used.Minutes:00}分钟");
-        int remainingMinutes = Math.Max(0, (int)Math.Ceiling((rule.LimitMinutes * 60.0 - _usedSeconds) / 60.0));
-        RemainingText.Text = rule.LimitEnabled
-            ? Localized($"{remainingMinutes}分", $"{remainingMinutes} min", $"{remainingMinutes}分钟")
+        int? remainingMinutes = TimeRules.MinutesUntilBlocked(now, _days);
+        RemainingText.Text = remainingMinutes is int minutes
+            ? Localized($"{minutes / 60}時間{minutes % 60:00}分", $"{minutes / 60}h {minutes % 60:00}m", $"{minutes / 60}小时{minutes % 60:00}分钟")
             : Localized("制限なし", "No limit", "无限制");
         StatusText.Text = _monitoringFailed
             ? Localized("監視停止中・設定保存で再開", "Stopped: save to resume", "监控停止·保存设置以恢复")

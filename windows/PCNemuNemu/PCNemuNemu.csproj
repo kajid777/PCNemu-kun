@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>PCNemu-kun</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>PCNemu-kun</Product>
     <AssemblyTitle>PCNemu-kun</AssemblyTitle>
     <ApplicationIcon>Assets\PCNemuNemu.ico</ApplicationIcon>

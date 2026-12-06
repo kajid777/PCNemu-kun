@@ -32,6 +32,31 @@ Assert(TimeRules.IsBlocked(new DateTime(2026, 10, 19, 1, 30, 0), days), "Blocked
 days.Single(d => d.Day == DayOfWeek.Monday).LimitEnabled = true;
 Assert(TimeRules.NextBlockedStart(new DateTime(2026, 10, 18, 22, 0, 0), days) == new DateTime(2026, 10, 18, 23, 0, 0), "Next blocked start");
 
+var countdownDays = Enum.GetValues<DayOfWeek>()
+    .Select(d => new DayRule { Day = d, LimitEnabled = false, BlockedEnabled = false }).ToList();
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 20, 30, 0), countdownDays) is null,
+    "No enabled blocked hours means no countdown");
+var countdownMonday = countdownDays.Single(d => d.Day == DayOfWeek.Monday);
+countdownMonday.BlockedEnabled = true;
+countdownMonday.Ranges = [new BlockedRange(22 * 60, 7 * 60)];
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 20, 30, 0), countdownDays) == 90,
+    "Remaining time counts down to the next scheduled block without a daily cap");
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 20, 30, 1), countdownDays) == 90 &&
+       TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 20, 31, 0), countdownDays) == 89,
+    "The countdown rounds partial minutes up and updates at minute boundaries");
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 21, 59, 59), countdownDays) == 1,
+    "The final second before a block still shows one minute");
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 22, 0, 0), countdownDays) == 0,
+    "A block that has just started shows zero, not next week's countdown");
+countdownDays.Single(d => d.Day == DayOfWeek.Tuesday).BlockedEnabled = true;
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 20, 1, 30, 0), countdownDays) == 0,
+    "An active overnight block shows zero after midnight");
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 20, 7, 0, 0), countdownDays) == 9540,
+    "After a block ends the countdown finds next week's enabled interval");
+countdownMonday.BlockedEnabled = false;
+Assert(TimeRules.MinutesUntilBlocked(new DateTime(2026, 10, 19, 20, 30, 0), countdownDays) is null,
+    "Disabled ranges do not create a countdown");
+
 var warningDays = Enum.GetValues<DayOfWeek>()
     .Select(d => new DayRule { Day = d, LimitEnabled = false, BlockedEnabled = true }).ToList();
 warningDays.Single(d => d.Day == DayOfWeek.Monday).Ranges =

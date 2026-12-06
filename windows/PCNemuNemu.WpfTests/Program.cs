@@ -123,6 +123,64 @@ internal static class Program
         Console.WriteLine("Compact UI, all 9 localized screens, editable controls, enabled buttons and artwork hit regions: PASS");
     }
 
+    private static void CheckRemainingCountdown(MainWindow window)
+    {
+        var originalDays = Get<List<DayRule>>(window, "_days");
+        double originalUsage = Get<double>(window, "_usedSeconds");
+        string originalLanguage = Get<AppSettings>(window, "_settings").Language;
+        var remaining = (TextBlock)window.FindName("RemainingText");
+        var days = Enum.GetValues<DayOfWeek>()
+            .Select(day => new DayRule { Day = day, LimitEnabled = false, BlockedEnabled = true }).ToList();
+        days.Single(day => day.Day == DayOfWeek.Monday).Ranges = [new BlockedRange(22 * 60, 7 * 60)];
+        DateTime now = new(2026, 10, 19, 20, 30, 0);
+        try
+        {
+            Set(window, "_days", days);
+            Set(window, "_usedSeconds", 999999d);
+            foreach (var (language, expected) in new[] { ("ja", "1時間30分"), ("en", "1h 30m"), ("zh", "1小时30分钟") })
+            {
+                Call(window, "SetLanguage", language);
+                Call(window, "RefreshDisplay", now);
+                Assert(remaining.Text == expected,
+                    "Remaining time uses the next blocked start independently of accumulated usage: " + language);
+            }
+            Call(window, "SetLanguage", "ja");
+            Call(window, "RefreshDisplay", now.AddMinutes(1));
+            Assert(remaining.Text == "1時間29分", "The displayed countdown updates as time passes");
+            Call(window, "RefreshDisplay", now);
+            window.Show();
+            Call(window, "SelectPage", 0);
+            DrainDispatcher();
+            var root = (FrameworkElement)window.Content;
+            bool HasVisibleText(string text) => Visuals<Control>(root).Any(control => control.IsVisible &&
+                control.GetType().Name == "OutlineText" && (string?)control.GetType().GetProperty("Text")!.GetValue(control) == text);
+            Assert(HasVisibleText("残り利用時間") && HasVisibleText("1時間30分"),
+                "The visible Home screen keeps its original heading and renders the new countdown");
+            DpiScale dpi = VisualTreeHelper.GetDpi(window);
+            var bitmap = new RenderTargetBitmap((int)Math.Round(root.ActualWidth * dpi.DpiScaleX),
+                (int)Math.Round(root.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using (var file = File.Create(Path.Combine(AppContext.BaseDirectory, "compact-ui-screenshots", "remaining-countdown-ja.png")))
+                encoder.Save(file);
+            Call(window, "RefreshDisplay", now.AddHours(2));
+            Assert(remaining.Text == "0時間00分", "Active blocked hours show zero remaining time");
+            foreach (DayRule day in days) day.BlockedEnabled = false;
+            Call(window, "RefreshDisplay", now);
+            Assert(remaining.Text == "制限なし", "An empty enabled schedule shows no limit");
+        }
+        finally
+        {
+            Set(window, "_days", originalDays);
+            Set(window, "_usedSeconds", originalUsage);
+            Call(window, "SetLanguage", originalLanguage);
+            Call(window, "RefreshDisplay", DateTime.Now);
+            window.Hide();
+        }
+        Console.WriteLine("Remaining-time countdown, preserved heading, usage independence and 3 languages: PASS");
+    }
+
     [STAThread]
     private static void Main()
     {
@@ -145,6 +203,7 @@ internal static class Program
             var status = (TextBlock)window.FindName("StatusText");
             Assert(status.Text == "今日だけ解除中", "Saved bypass must be visible on initial display");
             CheckCompactUi(window);
+            CheckRemainingCountdown(window);
 
             // Use the same stop and refresh paths as an I/O error, without opening
             // a modal error message or touching the user's live database.

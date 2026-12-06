@@ -46,6 +46,14 @@ public static class TimeRules
         return best;
     }
 
+    public static int? MinutesUntilBlocked(DateTime localNow, IReadOnlyList<DayRule> days)
+    {
+        if (IsBlocked(localNow, days)) return 0;
+        DateTime? next = NextBlockedStart(localNow, days);
+        // Round up so the last partial minute does not show zero before blocking starts.
+        return next is null ? null : (int)Math.Ceiling((next.Value - localNow).TotalMinutes);
+    }
+
     public static RestrictionKind Evaluate(DateTime localNow, IReadOnlyList<DayRule> days, int resetMinute,
         double usedSeconds, bool bypass)
     {
