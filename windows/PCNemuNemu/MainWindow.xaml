@@ -2,10 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="PCNemu-kun" Icon="Assets/PCNemuNemu.ico"
-        Width="1080" Height="945" MinWidth="900" MinHeight="788"
+        Width="720" Height="630" MinWidth="600" MinHeight="525"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent" FontFamily="ＭＳ ゴシック"
-        TextOptions.TextRenderingMode="Aliased" TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="Grayscale" TextOptions.TextFormattingMode="Ideal"
         SourceInitialized="Window_SourceInitialized" Loaded="Window_Loaded"
         SizeChanged="Window_SizeChanged" Closing="Window_Closing"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
@@ -74,7 +74,7 @@
                 <Viewbox x:Name="HomePage" Canvas.Left="282" Canvas.Top="288" Width="620" Height="458" Stretch="Fill">
                   <Canvas Width="554" Height="409"
                           Clip="M 10,0 L 497,0 Q 547,5 554,55 L 554,348 Q 551,398 497,409 L 20,409 Q 0,405 0,389 L 0,48 Q 3,7 10,0 Z">
-                    <Image x:Name="HomeArtwork" Source="Assets/HomeScreen.png" Width="554" Height="409" Stretch="Fill"/>
+                    <Image x:Name="HomeArtwork" Source="Assets/CleanArtwork/Home.png" Width="554" Height="409" Stretch="Fill"/>
                     <TextBlock x:Name="StatusText" Style="{StaticResource PixelValue}" Canvas.Left="78" Canvas.Top="106" Width="220" Height="32"/>
                     <TextBlock x:Name="TodayUsageText" Style="{StaticResource PixelValue}" Canvas.Left="78" Canvas.Top="208" Width="225" Height="31"/>
                     <TextBlock x:Name="RemainingText" Style="{StaticResource PixelValue}" Canvas.Left="344" Canvas.Top="208" Width="190" Height="31"/>
@@ -89,7 +89,7 @@
                          Stretch="Fill" Visibility="Collapsed">
                   <Canvas Width="554" Height="409"
                           Clip="M 10,0 L 497,0 Q 547,5 554,55 L 554,348 Q 551,398 497,409 L 20,409 Q 0,405 0,389 L 0,48 Q 3,7 10,0 Z">
-                    <Image x:Name="ScheduleArtwork" Source="Assets/ScheduleScreen.png" Width="554" Height="409" Stretch="Fill"/>
+                    <Image x:Name="ScheduleArtwork" Source="Assets/CleanArtwork/Schedule.png" Width="554" Height="409" Stretch="Fill"/>
                     <Button Canvas.Left="231" Canvas.Top="47" Width="92" Height="64" Style="{StaticResource ArtButton}"
                             AutomationProperties.Name="スケジュールを保存" Click="SaveButton_Click"/>
                     <CheckBox x:Name="MondayCheck" Style="{StaticResource PixelCheck}" Canvas.Left="244" Canvas.Top="175" Width="90" Height="18"/>
@@ -113,7 +113,7 @@
                          Stretch="Fill" Visibility="Collapsed">
                   <Canvas Width="554" Height="409"
                           Clip="M 10,0 L 497,0 Q 547,5 554,55 L 554,348 Q 551,398 497,409 L 20,409 Q 0,405 0,389 L 0,48 Q 3,7 10,0 Z">
-                    <Image x:Name="SettingArtwork" Source="Assets/SettingScreenJaFlags.png" Width="554" Height="409" Stretch="Fill"/>
+                    <Image x:Name="SettingArtwork" Source="Assets/CleanArtwork/Setting.png" Width="554" Height="409" Stretch="Fill"/>
                     <TextBox x:Name="ResetTimeBox" Style="{StaticResource PixelInput}" Canvas.Left="87" Canvas.Top="89" Width="89" Height="21"/>
                     <TextBox x:Name="IdleMinutesBox" Style="{StaticResource PixelInput}" Canvas.Left="87" Canvas.Top="141" Width="89" Height="21"/>
                     <TextBox x:Name="WarningMinutesBox" Style="{StaticResource PixelInput}" Canvas.Left="87" Canvas.Top="193" Width="133" Height="21"/>

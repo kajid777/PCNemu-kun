@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private readonly Forms.NotifyIcon _tray;
     private readonly System.Drawing.Icon? _applicationIcon;
     private readonly ObservableCollection<ScheduleRow> _rows = [];
+    private readonly WindowTextLayer _textLayer;
     private System.Windows.Controls.CheckBox[] _scheduleChecks = [];
     private System.Windows.Controls.TextBox[] _scheduleRanges = [];
     private readonly WarningTracker _warningsShown = new();
@@ -92,6 +93,7 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => Tick();
         SystemEvents.SessionSwitch += SessionChanged;
         SystemEvents.PowerModeChanged += PowerChanged;
+        _textLayer = new WindowTextLayer(this, () => _settings.Language);
         _timer.Start();
         ApplyLanguage();
     }
@@ -108,12 +110,9 @@ public partial class MainWindow : Window
 
     private void ApplyLanguage()
     {
-        string suffix = _settings.Language switch { "en" => "En", "zh" => "Zh", _ => "" };
-        HomeArtwork.Source = Artwork($"HomeScreen{suffix}.png");
-        ScheduleArtwork.Source = Artwork($"ScheduleScreen{suffix}.png");
-        SettingArtwork.Source = Artwork(suffix.Length == 0 ? "SettingScreenJaFlags.png" : $"SettingScreen{suffix}.png");
         System.Windows.Media.FontFamily valueFont = new(_settings.Language == "zh" ? "SimHei" : "ＭＳ ゴシック");
         StatusText.FontFamily = TodayUsageText.FontFamily = RemainingText.FontFamily = valueFont;
+        _textLayer.Relayout();
         _tray.ContextMenuStrip!.Items[0].Text = Localized("開く", "Open", "打开");
         _tray.ContextMenuStrip.Items[1].Text = Localized("終了", "Quit", "退出");
         RefreshDisplay(DateTime.Now);
@@ -675,7 +674,11 @@ public partial class MainWindow : Window
         return IntPtr.Zero;
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e) => ApplyFrameOutline();
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        ApplyFrameOutline();
+        _textLayer.Relayout();
+    }
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
