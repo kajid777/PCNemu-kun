@@ -4,6 +4,8 @@
 
 PCNemu-kun は、曜日ごとのスケジュールに合わせて Windows の利用を区切るデスクトップアプリです。黄色い額縁と黒髪のキャラクターを使った画面で、設定や今日の利用時間を確認できます。
 
+Windows v1.0.1では、通常サイズのUIにあるZを無地の青に変更しました。[変更内容](RELEASE_NOTES_v1.0.1.md)・[Windows版ソースとビルド方法](windows/README.md)。
+
 ## ダウンロードとインストール
 
 [最新版のダウンロード](https://github.com/kajid777/PCNemu-kun/releases/latest)

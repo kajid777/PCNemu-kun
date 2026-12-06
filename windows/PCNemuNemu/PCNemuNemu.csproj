@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>PCNemu-kun</AssemblyName>
+    <Version>1.0.1</Version>
+    <Product>PCNemu-kun</Product>
+    <AssemblyTitle>PCNemu-kun</AssemblyTitle>
+    <ApplicationIcon>Assets\PCNemuNemu.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\ButtonClick.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="Assets\PCNemuNemu.ico" />
+    <Resource Include="Assets\FrameShellShaped.png" />
+    <Resource Include="Assets\HomeScreen.png" />
+    <Resource Include="Assets\HomeScreenEn.png" />
+    <Resource Include="Assets\HomeScreenZh.png" />
+    <Resource Include="Assets\ScheduleScreen.png" />
+    <Resource Include="Assets\ScheduleScreenEn.png" />
+    <Resource Include="Assets\ScheduleScreenZh.png" />
+    <Resource Include="Assets\SettingScreen.png" />
+    <Resource Include="Assets\SettingScreenJaFlags.png" />
+    <Resource Include="Assets\SettingScreenEn.png" />
+    <Resource Include="Assets\SettingScreenZh.png" />
+  </ItemGroup>
+
+</Project>
