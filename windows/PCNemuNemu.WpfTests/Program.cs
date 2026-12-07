@@ -181,6 +181,28 @@ internal static class Program
         Console.WriteLine("Remaining-time countdown, preserved heading, usage independence and 3 languages: PASS");
     }
 
+    private static void CheckClockRollbackPersistence(MainWindow window, DataStore store)
+    {
+        DateTime now = DateTime.Now;
+        DateOnly day = Get<DateOnly>(window, "_usageDay");
+        double before = store.GetUsage(day);
+        Set(window, "_usedSeconds", before + 10);
+        Set(window, "_pendingSeconds", 10d);
+        Set(window, "_lastTick", now);
+        Set(window, "_lastSave", now.AddHours(1));
+        Call(window, "Tick");
+        double after = store.GetUsage(day);
+        Assert(after >= before + 10 && Get<double>(window, "_pendingSeconds") == 0,
+            "Moving the system clock backwards must not postpone usage persistence");
+        Assert(Get<DateTime>(window, "_lastSave") < now.AddMinutes(1),
+            "The save timestamp is rebased to the corrected clock");
+        Set(window, "_lastTick", DateTime.Now);
+        Call(window, "Tick");
+        Assert(store.GetUsage(day) == after,
+            "The next ordinary tick does not persist the same usage twice");
+        Console.WriteLine("Clock rollback keeps usage saving active without duplicate writes: PASS");
+    }
+
     [STAThread]
     private static void Main()
     {
@@ -204,6 +226,7 @@ internal static class Program
             Assert(status.Text == "今日だけ解除中", "Saved bypass must be visible on initial display");
             CheckCompactUi(window);
             CheckRemainingCountdown(window);
+            CheckClockRollbackPersistence(window, store);
 
             // Use the same stop and refresh paths as an I/O error, without opening
             // a modal error message or touching the user's live database.

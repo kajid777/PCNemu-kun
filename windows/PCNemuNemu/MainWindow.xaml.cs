@@ -164,7 +164,7 @@ public partial class MainWindow : Window
                 _usedSeconds += delta;
                 _pendingSeconds += delta;
             }
-            if ((now - _lastSave).TotalSeconds >= 5)
+            if (now < _lastSave || (now - _lastSave).TotalSeconds >= 5)
             {
                 FlushUsage();
                 _lastSave = now;
